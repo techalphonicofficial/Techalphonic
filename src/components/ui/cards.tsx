@@ -30,12 +30,12 @@ export function ServiceCard({ service, index = 0 }: { service: Service; index?: 
 }
 
 /** <x-blog-card> */
-export function BlogCard({ post }: { post: Blog }) {
+export function BlogCard({ post, priority = false }: { post: Blog; priority?: boolean }) {
   return (
-    <article className="spotlight group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-[var(--shadow-lift)]" data-reveal="stagger">
+    <article className="spotlight group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-white transition duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-[var(--shadow-lift)]" data-reveal={priority ? undefined : "stagger"}>
       <Link href={post.url} className="relative m-2 block aspect-[16/10] overflow-hidden rounded-[1.1rem] bg-mist" tabIndex={-1} aria-hidden="true">
         {post.featured_image ? (
-          <Img media={post.featured_image} sizes="(min-width:1024px) 380px, (min-width:640px) 50vw, 100vw" className="size-full object-cover transition duration-700 group-hover:scale-105" />
+          <Img media={post.featured_image} priority={priority} sizes="(min-width:1024px) 380px, (min-width:640px) 360px, 180px" className="size-full object-cover transition duration-700 group-hover:scale-105" />
         ) : (
           <div className="relative isolate grid size-full place-items-center overflow-hidden bg-night">
             <div className="bg-grid absolute inset-0" />

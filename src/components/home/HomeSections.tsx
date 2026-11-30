@@ -9,7 +9,7 @@ import { CountUp, TabButton, TabGroup, TabPanel } from "@/components/ui/interact
 import { EnquirySection, FaqSection } from "@/components/ui/sections";
 import { getLayout } from "@/lib/api";
 import type { CaseStudyCard, HomeData, HomeSection, Item, Media, Testimonial } from "@/lib/types";
-import { cn, highlight, limit, splitWords, stripHighlight } from "@/lib/utils";
+import { cn, highlight, limit, splitWords } from "@/lib/utils";
 
 /*
  * Homepage sections (port of resources/views/frontend/home/*). Order and visibility come from
@@ -65,11 +65,18 @@ function Hero({ section, data }: P) {
       <section className="relative isolate overflow-hidden bg-white text-ink" aria-labelledby="hero-title">
         {/* Background: optional poster/video washed out to white, a drifting colour mesh and a fine grid */}
         <div className="absolute inset-0 -z-10 [contain:paint] transform-gpu">
-          {poster && <Img media={poster} priority sizes="100vw" className="absolute inset-0 size-full object-cover" alt="" />}
+          {poster && <Img media={poster} priority sizes="100vw" className="hidden lg:block absolute inset-0 size-full object-cover" alt="" />}
           {video && (
-            <video data-hero-video="" className="absolute inset-0 size-full object-cover motion-reduce:hidden" autoPlay muted loop playsInline preload="metadata" poster={poster ? poster.webp || poster.url : undefined} aria-hidden="true">
-              <source src={video.url} type={video.mime ?? undefined} />
-            </video>
+            <video
+              data-hero-video=""
+              data-src={video.url}
+              className="hidden md:block absolute inset-0 size-full object-cover motion-reduce:hidden opacity-0 transition-opacity duration-700"
+              muted
+              loop
+              playsInline
+              preload="none"
+              aria-hidden="true"
+            />
           )}
           <div className="absolute inset-0 bg-gradient-to-r from-white via-white/[0.93] to-white/60 max-lg:via-white/95 max-lg:to-white/90" />
           <div className="mesh">
@@ -369,7 +376,7 @@ function Services({ section, data }: P) {
             const tileImage = i === 0 ? (image ?? cat.image) : (cat.image ?? image);
             const featureTile = (
               <Link href={cat.url} className="group relative isolate flex min-h-[18rem] sm:min-h-[20rem] flex-col justify-end overflow-hidden rounded-[var(--radius-card)] bg-night p-6 text-white max-sm:items-center max-sm:text-center sm:col-span-2 lg:row-span-2 lg:p-8" data-aos="zoom-in">
-                {tileImage && <Img media={tileImage} sizes="(min-width:1024px) 600px, 100vw" className="absolute inset-0 -z-10 size-full object-cover opacity-55 transition duration-[1.2s] group-hover:scale-105 group-hover:opacity-65" alt="" />}
+                {tileImage && <Img media={tileImage} sizes="(min-width:1024px) 520px, (min-width:640px) 50vw, 180px" className="absolute inset-0 -z-10 size-full object-cover opacity-55 transition duration-[1.2s] group-hover:scale-105 group-hover:opacity-65" alt="" />}
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-night via-night/70 to-night/10" />
                 <div className="mesh opacity-80">
                   <span className="-right-24 -top-24 size-80 bg-teal/40" />
@@ -401,28 +408,28 @@ function Services({ section, data }: P) {
                   ))}
                 </MobileCardCarousel>
 
-              <div className="relative mt-5 flex flex-col items-start justify-between gap-4 overflow-hidden rounded-[var(--radius-card)] bg-night px-5 py-4 text-white max-sm:items-center max-sm:text-center sm:flex-row sm:items-center sm:px-6">
-                <div className="bg-dots-dark pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
-                <div className="relative flex items-center gap-4 max-sm:flex-col max-sm:text-center">
-                  <span className="icon-tile icon-grad">
-                    <Icon name="message" className="size-5" />
-                  </span>
-                  <div>
-                    <p className="font-display text-lg font-bold tracking-[-0.02em] text-white">{c.help_title || "Not sure which service you need?"}</p>
-                    <p className="text-sm text-white/60">{c.help_text || "Tell us your goal — we’ll recommend the right mix, free."}</p>
+                <div className="relative mt-5 flex flex-col items-start justify-between gap-4 overflow-hidden rounded-[var(--radius-card)] bg-night px-5 py-4 text-white max-sm:items-center max-sm:text-center sm:flex-row sm:items-center sm:px-6">
+                  <div className="bg-dots-dark pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
+                  <div className="relative flex items-center gap-4 max-sm:flex-col max-sm:text-center">
+                    <span className="icon-tile icon-grad">
+                      <Icon name="message" className="size-5" />
+                    </span>
+                    <div>
+                      <p className="font-display text-lg font-bold tracking-[-0.02em] text-white">{c.help_title || "Not sure which service you need?"}</p>
+                      <p className="text-sm text-white/60">{c.help_text || "Tell us your goal — we’ll recommend the right mix, free."}</p>
+                    </div>
+                  </div>
+                  <div className="relative flex flex-wrap gap-3 max-sm:w-full max-sm:justify-center">
+                    <button type="button" data-enquiry="services-help" className="btn btn-light group">
+                      {c.help_button_text || "Get expert advice"} <Icon name="arrow-right" className="size-4 transition group-hover:translate-x-0.5" />
+                    </button>
+                    <Link href={cat.url} className="btn btn-ghost-dark" data-cta={`home-all-${cat.slug}`}>
+                      All {cat.name} services
+                    </Link>
                   </div>
                 </div>
-                <div className="relative flex flex-wrap gap-3 max-sm:w-full max-sm:justify-center">
-                  <button type="button" data-enquiry="services-help" className="btn btn-light group">
-                    {c.help_button_text || "Get expert advice"} <Icon name="arrow-right" className="size-4 transition group-hover:translate-x-0.5" />
-                  </button>
-                  <Link href={cat.url} className="btn btn-ghost-dark" data-cta={`home-all-${cat.slug}`}>
-                    All {cat.name} services
-                  </Link>
-                </div>
-              </div>
-            </TabPanel>
-          );
+              </TabPanel>
+            );
           })}
         </div>
       </TabGroup>

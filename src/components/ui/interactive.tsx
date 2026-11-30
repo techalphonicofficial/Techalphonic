@@ -13,7 +13,7 @@ export function CountUp({ value }: { value: string | number | null | undefined }
   useEffect(() => {
     const el = ref.current;
     const target = parseFloat(raw);
-    if (!el || !isFinite(target) || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    if (!el || !isFinite(target) || window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-width: 767px)").matches || !("IntersectionObserver" in window)) return;
     const decimals = (raw.split(".")[1] || "").length;
     let frame = 0;
     let last = "";

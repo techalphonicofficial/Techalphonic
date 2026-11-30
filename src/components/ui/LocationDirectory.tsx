@@ -385,8 +385,13 @@ export function LocationDirectory({
                 </div>
                 {/* Keep all location links in the HTML so they remain crawlable by search engines. */}
                 <div hidden aria-hidden="true">
-                  {allCountries.map((group) => (
-                    <CityGrid key={group.key} cities={group.cities} serviceName={serviceName} />
+                  {list.map((loc) => (
+                    <span key={loc.url + loc.name}>
+                      <Link href={loc.url}>{serviceName} in {loc.name}</Link>
+                      {(loc.areas ?? []).map((a) => (
+                        <Link key={a.url + a.name} href={a.url}>{serviceName} in {a.name}, {loc.name}</Link>
+                      ))}
+                    </span>
                   ))}
                 </div>
               </>
@@ -397,9 +402,9 @@ export function LocationDirectory({
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="text-base">{activeCountryGroup.flag}</span>
-                      <h3 className="font-display text-sm font-bold text-ink">
+                      <p className="font-display text-sm font-bold text-ink">
                         {activeCountryGroup.label} — {activeCountryGroup.stateCount > 0 ? "States & Regions" : "Hubs"}
-                      </h3>
+                      </p>
                       <span className="text-xs text-ink-400">
                         ({activeCountryGroup.stateCount > 0
                           ? `${activeCountryGroup.stateCount} ${activeCountryGroup.stateCount === 1 ? "state" : "states"}`
@@ -452,9 +457,9 @@ function CountryCard({
         <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-base transition-colors duration-200 group-hover:bg-brand group-hover:text-white">
           <span>{flag}</span>
         </div>
-        <h4 className="truncate font-display text-[0.92rem] font-bold text-ink transition-colors group-hover:text-brand">
+        <h3 className="truncate font-display text-[0.92rem] font-bold text-ink transition-colors group-hover:text-brand">
           {label}
-        </h4>
+        </h3>
       </div>
       <span className="flex shrink-0 items-center gap-1.5">
         <span className="rounded-full bg-black/5 px-1.5 text-[0.65rem] font-semibold text-ink-500">
@@ -640,14 +645,14 @@ function StateCard({
           >
             <Icon name="map-pin" className="size-3.5" />
           </div>
-          <h4
+          <h3
             className={cn(
               "truncate font-display text-[0.92rem] font-bold transition-colors",
               open ? "text-brand" : "text-ink group-hover:text-brand",
             )}
           >
             {name}
-          </h4>
+          </h3>
         </div>
         <span className="flex shrink-0 items-center gap-1.5">
           <span className="rounded-full bg-black/5 px-1.5 text-[0.65rem] font-semibold text-ink-500">
@@ -856,14 +861,14 @@ function CityCard({ loc, serviceName, hidden }: { loc: LocationItem; serviceName
           >
             <Icon name="map-pin" className="size-3.5" />
           </div>
-          <h4
+          <h3
             className={cn(
               "truncate font-display text-[0.92rem] font-bold transition-colors",
               open ? "text-brand" : "text-ink group-hover:text-brand",
             )}
           >
             {loc.name}
-          </h4>
+          </h3>
         </div>
         <Icon
           name="chevron-down"

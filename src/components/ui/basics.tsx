@@ -15,6 +15,8 @@ export function Logo({ settings, dark = false, className }: { settings: Settings
         <>
           <img
             src={logo.webp || logo.url}
+            srcSet={logo.srcset ?? undefined}
+            sizes="140px"
             alt={name}
             width={logo.width || 180}
             height={logo.height || 65}

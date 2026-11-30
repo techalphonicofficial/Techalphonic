@@ -20,17 +20,17 @@ export function Img({ media, alt, sizes = "100vw", priority = false, lazy = true
 
   return (
     <picture>
-      {media.avif && <source type="image/avif" srcSet={media.avif} />}
+      {media.avif && !media.srcset && <source type="image/avif" srcSet={media.avif} />}
       {webpSet && <source type="image/webp" srcSet={webpSet} sizes={media.srcset ? sizes : undefined} />}
       <img
-        src={media.url}
+        src={media.webp || media.url}
         alt={alt ?? media.alt ?? ""}
         title={media.title ?? undefined}
         width={media.width ?? undefined}
         height={media.height ?? undefined}
         loading={priority ? "eager" : lazy ? "lazy" : undefined}
         fetchPriority={priority ? "high" : undefined}
-        decoding="async"
+        decoding={priority ? "sync" : "async"}
         className={className}
         style={style}
       />

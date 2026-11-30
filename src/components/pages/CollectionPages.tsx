@@ -61,9 +61,10 @@ export function BlogIndex({ data, seo }: { data: BlogIndexData; seo: Seo }) {
             </div>
           ) : (
             <>
+              <h2 className="sr-only">Latest articles</h2>
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {data.posts.map((post) => (
-                  <BlogCard key={post.url} post={post} />
+                {data.posts.map((post, i) => (
+                  <BlogCard key={post.url} post={post} priority={i === 0} />
                 ))}
               </div>
               <Pagination p={data.pagination} />
@@ -537,23 +538,18 @@ export function IndustriesPage({ data, seo }: { data: { industries: Industry[] }
 
 export function SearchForm({ q }: { q: string }) {
   return (
-    <section className="bg-mist">
-      <div className="container-x py-14 sm:py-20">
-        <h1 className="h-section text-center">{q ? "Search results" : "Search"}</h1>
-        <form action="/search/" method="get" role="search" className="mx-auto mt-8 flex max-w-2xl gap-2">
-          <label htmlFor="q" className="sr-only">
-            Search
-          </label>
-          <div className="relative flex-1">
-            <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-steel" />
-            <input id="q" type="search" name="q" defaultValue={q} placeholder="Search services, locations, articles…" className="form-input !min-h-14 !pl-12 text-base" autoFocus />
-          </div>
-          <button type="submit" className="btn btn-primary btn-lg">
-            Search
-          </button>
-        </form>
+    <form action="/search/" method="get" role="search" className="mx-auto mt-8 flex max-w-2xl gap-2">
+      <label htmlFor="q" className="sr-only">
+        Search
+      </label>
+      <div className="relative flex-1">
+        <Icon name="search" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-steel" />
+        <input id="q" type="search" name="q" defaultValue={q} placeholder="Search services, locations, articles…" className="form-input !min-h-14 !pl-12 text-base" autoFocus />
       </div>
-    </section>
+      <button type="submit" className="btn btn-primary btn-lg">
+        Search
+      </button>
+    </form>
   );
 }
 

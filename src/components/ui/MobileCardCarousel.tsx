@@ -44,9 +44,9 @@ export function MobileCardCarousel({
 
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [visible, setVisible] = useState(false);
 
+  const pausedRef = useRef(false);
+  const visibleRef = useRef(false);
   const resumeTimerRef = useRef<number>(0);
   const touchStartRef = useRef<{ x: number; y: number; lock: "x" | "y" | null } | null>(null);
   const pageScrollingRef = useRef(false);
@@ -63,25 +63,34 @@ export function MobileCardCarousel({
   );
 
   const pauseTemporarily = useCallback((delay = 8000) => {
-    setPaused(true);
+    pausedRef.current = true;
     window.clearTimeout(resumeTimerRef.current);
-    resumeTimerRef.current = window.setTimeout(() => setPaused(false), delay);
+    resumeTimerRef.current = window.setTimeout(() => {
+      pausedRef.current = false;
+    }, delay);
   }, []);
 
-  // Only auto-advance while visible on screen
+  // Only auto-advance while visible on mobile viewports (avoids unnecessary hydration re-renders).
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el || !("IntersectionObserver" in window)) return;
+    if (
+      total <= 1 ||
+      !el ||
+      !("IntersectionObserver" in window) ||
+      !window.matchMedia("(max-width: 639px)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
     const io = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
+      ([entry]) => {
+        visibleRef.current = entry.isIntersecting;
+      },
       { threshold: 0.2 },
     );
     io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
-  // Pause auto-advance briefly while the user is actively scrolling the page vertically
-  useEffect(() => {
     const onScroll = () => {
       pageScrollingRef.current = true;
       window.clearTimeout(pageScrollTimerRef.current);
@@ -90,25 +99,19 @@ export function MobileCardCarousel({
       }, 650);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(pageScrollTimerRef.current);
-    };
-  }, []);
-
-  // Slow, calm GPU-accelerated auto-advance on mobile (< 640px)
-  useEffect(() => {
-    if (total <= 1 || paused || !visible || dragging) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!window.matchMedia("(max-width: 639px)").matches) return;
 
     const timer = window.setInterval(() => {
-      if (pageScrollingRef.current) return;
+      if (pausedRef.current || !visibleRef.current || pageScrollingRef.current) return;
       setActive((prev) => (prev + 1) % total);
     }, intervalMs);
 
-    return () => window.clearInterval(timer);
-  }, [total, paused, visible, dragging, intervalMs]);
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(pageScrollTimerRef.current);
+      window.clearInterval(timer);
+    };
+  }, [total, intervalMs]);
 
   useEffect(() => {
     return () => window.clearTimeout(resumeTimerRef.current);
@@ -169,42 +172,39 @@ export function MobileCardCarousel({
   }
 
   return (
-    <>
-      {/* Tablet & Desktop: untouched multi-column grid */}
-      <Tag className={cn("hidden sm:grid", gridClassName)} role={as !== "div" ? "list" : undefined}>
-        {leadingSlot}
-        {items}
-      </Tag>
+    <div className="w-full min-w-0" ref={wrapRef}>
+      {leadingSlot && <div className="mb-4 sm:hidden">{leadingSlot}</div>}
 
-      {/* Mobile (< 640px): single-card GPU transform carousel + interactive dock */}
-      <div className="w-full min-w-0 sm:hidden" ref={wrapRef}>
-        {leadingSlot && <div className="mb-4">{leadingSlot}</div>}
-
-        <div
-          className={cn("mobile-carousel-track -mx-1 overflow-hidden pb-1 touch-pan-y", slideClassName)}
-          aria-roledescription="carousel"
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
+      <div
+        className={cn(
+          "max-sm:mobile-carousel-track max-sm:overflow-hidden max-sm:pb-1 max-sm:touch-pan-y",
+          slideClassName,
+        )}
+        aria-roledescription="carousel"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
+      >
+        <Tag
+          role={as !== "div" ? "list" : undefined}
+          className={cn(
+            gridClassName,
+            "max-sm:!flex max-sm:!gap-0 max-sm:will-change-transform max-sm:[&>*]:w-full max-sm:[&>*]:min-w-0 max-sm:[&>*]:shrink-0",
+            "sm:!transform-none sm:!transition-none",
+          )}
+          style={{
+            transform: `translate3d(calc(-${safeActive * 100}% + ${dragX}px), 0, 0)`,
+            transition: dragging ? "none" : "transform 780ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
         >
-          <div
-            className="flex will-change-transform"
-            style={{
-              transform: `translate3d(calc(-${safeActive * 100}% + ${dragX}px), 0, 0)`,
-              transition: dragging ? "none" : "transform 780ms cubic-bezier(0.22, 1, 0.36, 1)",
-            }}
-          >
-            {items.map((child, idx) => (
-              <div key={idx} className="w-full min-w-0 shrink-0 px-1 [&>*]:h-full">
-                {child}
-              </div>
-            ))}
-          </div>
-        </div>
+          {leadingSlot && <div className="max-sm:hidden sm:contents">{leadingSlot}</div>}
+          {items}
+        </Tag>
+      </div>
 
-        {/* Floating Card Dock */}
-        <div className="mt-4 flex items-center justify-center">
+      {/* Floating Card Dock (Mobile only) */}
+      <div className="mt-4 flex items-center justify-center sm:hidden">
           <div
             className={cn(
               "inline-flex items-center gap-2 rounded-full border px-2.5 py-1.5 shadow-xs",
@@ -275,7 +275,6 @@ export function MobileCardCarousel({
             </button>
           </div>
         </div>
-      </div>
-    </>
+    </div>
   );
 }

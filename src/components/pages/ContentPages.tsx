@@ -9,7 +9,7 @@ import { LeadForm } from "@/components/forms/LeadForm";
 import { PackagesPage } from "@/components/pages/PackagesPage";
 import { getLayout } from "@/lib/api";
 import type { Block, CategoryData, LandingData, LocationItem, PageData, Seo, ServiceData } from "@/lib/types";
-import { cn, formatDate, itemTitle, lines, stripTags } from "@/lib/utils";
+import { cn, formatDate, highlight, itemTitle, lines, stripTags } from "@/lib/utils";
 
 /* CMS page templates (port of resources/views/frontend/pages/*, services/*, landing/show). */
 
@@ -300,10 +300,13 @@ function HubPage({ data, seo }: { data: PageData; seo: Seo }) {
       <PageHero title={page.heading} subtitle={page.hero_subheading} intro={pIntro(page.excerpt)} breadcrumbs={seo.breadcrumbs} layout="centered" />
       {data.children.length > 0 && (
         <section className="section">
-          <div className="container-x grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {data.children.map((c, i) => (
-              <ServiceCard key={c.url} service={c} index={i} />
-            ))}
+          <div className="container-x">
+            <h2 className="sr-only">{page.title} pages</h2>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {data.children.map((c, i) => (
+                <ServiceCard key={c.url} service={c} index={i} />
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -388,7 +391,7 @@ export async function ServicePage({ data, seo }: { data: ServiceData; seo: Seo }
                     <span className="icon-tile icon-grad relative size-11 rounded-xl">
                       <Icon name="sparkles" className="size-5" />
                     </span>
-                    <p className="relative mt-5 text-xl font-bold leading-snug">{service.cta_heading || `Talk to a ${service.name} expert`}</p>
+                    <p className="relative mt-5 text-xl font-bold leading-snug">{highlight(service.cta_heading || `Talk to a ${service.name} expert`)}</p>
                     <p className="relative mt-2 text-sm leading-relaxed text-ink-500">{service.cta_description || "Free consultation and a clear, no-obligation proposal."}</p>
                     <a href="#enquire" className="btn btn-primary relative mt-6 w-full" data-cta="service-sidebar">
                       Get a free proposal
@@ -540,6 +543,7 @@ export function CategoryPage({ data, seo }: { data: CategoryData; seo: Seo }) {
       <PageHero title={category.heading} eyebrow="Services" intro={pIntro(category.short_description)} breadcrumbs={seo.breadcrumbs} image={category.image} layout={category.image ? "split" : "centered"} />
       <section className="section">
         <div className="container-x">
+          <h2 className="sr-only">{category.name} services</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {data.services.map((s, i) => (
               <ServiceCard key={s.url} service={s} index={i} />

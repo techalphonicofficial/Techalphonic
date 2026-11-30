@@ -13,11 +13,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function SearchPage({ searchParams }: PageProps<"/search">) {
   return (
     <>
-      <Suspense fallback={<SearchForm q="" />}>
-        {searchParams.then(({ q }) => (
-          <SearchForm q={String(q ?? "").trim()} />
-        ))}
-      </Suspense>
+      <section className="bg-mist">
+        <div className="container-x py-14 sm:py-20">
+          <h1 className="h-section text-center">Search</h1>
+          <Suspense fallback={<SearchForm q="" />}>
+            {searchParams.then(({ q }) => (
+              <SearchForm q={String(q ?? "").trim()} />
+            ))}
+          </Suspense>
+        </div>
+      </section>
       <section className="section">
         <div className="container-x max-w-3xl">
           <Suspense fallback={<p className="text-sm text-steel">Searching…</p>}>

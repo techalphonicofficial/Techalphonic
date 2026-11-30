@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Blocks } from "@/components/blocks/Blocks";
-import { Html } from "@/components/ui/basics";
+import { Breadcrumb, Html } from "@/components/ui/basics";
 import { Icon } from "@/components/ui/Icon";
 import { Img } from "@/components/ui/Img";
 import { MobileCardCarousel } from "@/components/ui/MobileCardCarousel";
@@ -50,7 +50,7 @@ const DEFAULT_TRUST_POINTS = [
   },
 ];
 
-export async function PackagesPage({ data }: { data: PageData; seo: Seo }) {
+export async function PackagesPage({ data, seo }: { data: PageData; seo: Seo }) {
   const { page, blocks, faqs = [], testimonials = [], links } = data;
   const { settings } = await getLayout();
 
@@ -114,6 +114,7 @@ export async function PackagesPage({ data }: { data: PageData; seo: Seo }) {
         </div>
 
         <div className="container-x relative">
+          <Breadcrumb items={seo.breadcrumbs} className="mb-5 [&_ol]:justify-center" />
           <div className="mx-auto max-w-3xl text-center">
             {/* Eyebrow badge */}
             <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-50/80 px-3.5 py-1 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-brand mb-4">
